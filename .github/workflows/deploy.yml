@@ -77,6 +77,28 @@ jobs:
           bye
           EOF
 
+      # پاک‌سازی کش Cloudflare بعد از هر آپلود.
+      # HTML در لبه تا ۵ دقیقه کش می‌شود؛ بدون purge، بازدیدکننده و خزنده تا
+      # چند دقیقه نسخه‌ی قبلی را می‌بینند. اگر سکرت‌ها تنظیم نشده باشند (یعنی
+      # سایت هنوز پشت Cloudflare نیست) این مرحله بی‌صدا رد می‌شود.
+      - name: Purge Cloudflare cache
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: |
+          if [ -z "$CF_API_TOKEN" ] || [ -z "$CF_ZONE_ID" ]; then
+            echo "Cloudflare secrets not set — skipping purge"
+            exit 0
+          fi
+          response=$(curl -s --max-time 30 -X POST \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}')
+          echo "$response" | head -c 500
+          echo
+          echo "$response" | grep -q '"success":true' || { echo "::error::Cloudflare purge failed"; exit 1; }
+
       # گارد ضد «دیپلوی نیمه‌کاره»
       #
       # در ۲۲ نوامبر آپلود در دقیقه‌ی هشتم لغو شد و سایت ۱۰ روز با دو بیلد
