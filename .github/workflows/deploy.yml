@@ -73,6 +73,66 @@ jobs:
           bye
           EOF
 
+      # گارد ضد «دیپلوی نیمه‌کاره»
+      #
+      # در ۲۲ نوامبر آپلود در دقیقه‌ی هشتم لغو شد و سایت ۱۰ روز با دو بیلد
+      # مختلف کار کرد: صفحه‌ی اصلی از بیلد جدید و صفحات خدمات/مقالات از بیلد
+      # قبلی. هیچ‌کس خبردار نشد، چون مرحله‌ی آپلود خطا برنگرداند.
+      #
+      # این مرحله بیلد ID واقعی روی دامنه را با بیلد ID آرتیفکت مقایسه می‌کند.
+      # هر صفحه‌ای که هنوز بیلد قدیمی بدهد، جاب را fail می‌کند تا دیده شود.
+      - name: Verify deployed build
+        shell: bash
+        run: |
+          set -uo pipefail
+
+          BUILD_ID=$(sed -n 's/.*<!DOCTYPE html><!--\([A-Za-z0-9_-]*\)-->.*/\1/p' out/index.html | head -1)
+          if [ -z "$BUILD_ID" ]; then
+            echo "::error::build id not found in out/index.html"
+            exit 1
+          fi
+          echo "artifact build id: $BUILD_ID"
+
+          fail=0
+          pages="/ /services/ /services/washer/ /services/board/ /prices/ /brands/ /brands/lg/ /areas/ /areas/vanak/ /blog/ /blog/washer-no-drain/ /blog/fridge-not-cooling/ /faq/ /about/ /contact/ /terms/"
+
+          for p in $pages; do
+            got=""
+            for attempt in 1 2 3 4 5 6; do
+              got=$(curl -s --max-time 25 -H 'Cache-Control: no-cache' -H 'Pragma: no-cache' \
+                "https://electrotechco.ir$p" \
+                | sed -n 's/.*<!DOCTYPE html><!--\([A-Za-z0-9_-]*\)-->.*/\1/p' | head -1)
+              [ "$got" = "$BUILD_ID" ] && break
+              sleep 10
+            done
+            if [ "$got" = "$BUILD_ID" ]; then
+              echo "OK    $p"
+            else
+              echo "::error::stale build on $p (got '${got:-none}', want $BUILD_ID)"
+              fail=1
+            fi
+          done
+
+          # نقشه سایت هم باید همان تعداد URL آرتیفکت را داشته باشد
+          local_count=$(grep -c '<loc>' out/sitemap.xml || true)
+          live_count=$(curl -s --max-time 25 -H 'Cache-Control: no-cache' \
+            https://electrotechco.ir/sitemap.xml | grep -c '<loc>' || true)
+          echo "sitemap urls: artifact=$local_count live=$live_count"
+          if [ "$local_count" != "$live_count" ]; then
+            echo "::error::sitemap url count mismatch"
+            fail=1
+          fi
+
+          # .htaccess باید اعمال شده باشد (هدر امنیتی نشانه‌ی آن است)
+          if curl -sI --max-time 25 https://electrotechco.ir/ | grep -qi 'x-content-type-options'; then
+            echo "OK    .htaccess headers applied"
+          else
+            echo "::error::.htaccess headers missing"
+            fail=1
+          fi
+
+          exit $fail
+
   # اعلام تغییرات به IndexNow (Bing/Yandex/Seznam) — بعد از موفقیت آپلود.
   # خطای این مرحله هرگز دیپلوی را fail نمی‌کند؛ فقط لاگ می‌شود.
   indexnow:
