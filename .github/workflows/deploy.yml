@@ -22,6 +22,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # sitemap.ts تاریخ آخرین تغییر هر صفحه را از گیت می‌خواند؛ بدون
+          # history کامل، همه‌ی lastmodها به تاریخ آخرین کامیت می‌افتند.
+          fetch-depth: 0
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
