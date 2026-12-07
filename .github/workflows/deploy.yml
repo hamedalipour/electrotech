@@ -14,7 +14,10 @@ permissions:
 
 concurrency:
   group: deploy-host
-  cancel-in-progress: true
+  # هرگز false=true: رانی که وسط آپلود است نباید با ران جدیدتر لغو شود.
+  # در ۲۲ نوامبر دقیقاً همین اتفاق افتاد (لغو در دقیقه ۸ آپلود) و سایت ۱۰ روز
+  # با دو بیلد مختلف کار کرد. با false، ران جدید در صف می‌ماند تا قبلی تمام شود.
+  cancel-in-progress: false
 
 jobs:
   build:
