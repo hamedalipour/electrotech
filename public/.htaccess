@@ -42,11 +42,11 @@ ErrorDocument 404 /404.html
 # ── ۵) کش مرورگر ───────────────────────────────────────────────
 <IfModule mod_headers.c>
   # HTML: مرورگر همیشه نسخه‌ی تازه را از سرور بگیرد (max-age=0)، ولی CDN
-  # (Cloudflare) تا ۵ دقیقه نگه دارد. بدون s-maxage، Cloudflare صفحه‌ی HTML
-  # را کش نمی‌کند و TTFB گوگل‌بات همان ۱ تا ۳ ثانیه‌ی هاست می‌ماند.
-  # بعد از هر دیپلوی، ورک‌فلو کش را purge می‌کند تا محتوای قدیمی سرو نشود.
+  # (Cloudflare) تا یک روز نگه دارد. بدون s-maxage طولانی، خزنده‌ای که هر آدرس
+  # را چند روز یک‌بار می‌خواند همیشه MISS می‌خورد و به هاست ۱.۵ ثانیه‌ای می‌رسد.
+  # ورک‌فلو بعد از هر آپلود کل کش را purge می‌کند، پس محتوای قدیمی سرو نمی‌شود.
   <FilesMatch "\.html$">
-    Header set Cache-Control "public, max-age=0, s-maxage=300, stale-while-revalidate=60"
+    Header set Cache-Control "public, max-age=0, s-maxage=86400, stale-while-revalidate=60"
   </FilesMatch>
 
   # تصاویر و آیکون‌ها: یک هفته
