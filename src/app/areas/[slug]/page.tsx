@@ -1,13 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { areas, getArea, getNearbyAreas } from '@/data/areas';
-import { services } from '@/data/services';
+import { serviceAreaLabel, services } from '@/data/services';
 import { buildMetadata } from '@/lib/seo';
 import { getAreaServiceSchema } from '@/lib/schema';
 import { siteConfig, telHref } from '@/data/site';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { SectionHeading } from '@/components/SectionHeading';
-import { ServiceCard } from '@/components/Cards';
 import { FaqAccordion } from '@/components/FaqAccordion';
 import { CTASection } from '@/components/CTASection';
 import { JsonLd } from '@/components/JsonLd';
@@ -36,13 +35,6 @@ export async function generateMetadata({ params }: Params) {
   });
 }
 
-const areaFaqs = [
-  { q: 'تکنسین چقدر طول می‌کشد به محل ما برسد؟', a: 'بسته به موقعیت شما معمولاً بین ۳۰ دقیقه تا ۲ ساعت؛ زمان دقیق هنگام ثبت درخواست اعلام می‌شود.' },
-  { q: 'آیا عیب‌یابی در محل هزینه دارد؟', a: 'بازدید و عیب‌یابی در محل بازه قیمت مشخصی دارد که در صورت تعمیر از مبلغ نهایی کسر می‌شود؛ یعنی عملاً رایگان حساب می‌شود.' },
-  { q: 'کدام خرابی‌ها در محل تعمیر می‌شوند؟', a: 'تقریباً همه: پمپ تخلیه، تسمه و بلبرینگ لباسشویی، فن و دیفراست یخچال، هیتر و پمپ ظرفشویی و قطعه‌های متداول با تجهیزات سیار در محل انجام می‌شود. فقط کارهای سنگینی مثل تعویض بلبرینگ یا کمپرسور به کارگاه منتقل می‌شود.' },
-  { q: 'گارانتی تعمیر چقدر است؟', a: 'همه تعمیرات با گارانتی کتبی ۳ ماهه و فاکتور رسمی تحویل داده می‌شود؛ اگر همان مشکل برگردد، رایگان رفع می‌شود.' },
-];
-
 export default async function AreaPage({ params }: Params) {
   const { slug } = await params;
   const area = getArea(slug);
@@ -54,7 +46,7 @@ export default async function AreaPage({ params }: Params) {
       ?.map((s) => services.find((x) => x.slug === s))
       .filter((s): s is NonNullable<typeof s> => Boolean(s)) ?? [];
   const topServices = featured.length > 0 ? featured : services.slice(0, 3);
-  const faqs = [...(area.faqs ?? []), ...areaFaqs.slice(0, 2)];
+  const faqs = area.faqs ?? [];
 
   return (
     <>
@@ -73,8 +65,9 @@ export default async function AreaPage({ params }: Params) {
             تعمیر لوازم خانگی در {area.name}
           </h1>
           <p className="max-w-3xl leading-8 text-slate-600 sm:text-lg">
-            اعزام تکنسین به {area.name} ({area.district}) در {area.arrival} — با گارانتی کتبی ۳ ماهه و
-            عیب‌یابی شفاف قبل از تعمیر.
+            اعزام تکنسین به {area.name} ({area.district}) در {area.arrival}؛ گارانتی کتبی ۳ ماهه و عیب‌یابی
+            شفاف پیش از تعمیر
+            {area.localIssues?.[0] ? ` — پرتکرارترین مورد این محدوده: ${area.localIssues[0]}` : ''}.
           </p>
         </div>
       </section>
@@ -98,7 +91,7 @@ export default async function AreaPage({ params }: Params) {
               {[
                 { icon: '⚡', label: 'زمان اعزام', value: area.arrival },
                 { icon: '🛡️', label: 'گارانتی', value: '۳ ماه کتبی' },
-                { icon: '📍', label: 'منطقه', value: area.district },
+                { icon: '📍', label: 'منطقه', value: area.district.replace(/^مناطق\s+/, '').replace(/^منطقه\s+/, '') },
               ].map((c) => (
                 <div key={c.label} className="flex flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-5 text-center">
                   <span className="text-2xl" aria-hidden="true">{c.icon}</span>
@@ -123,23 +116,36 @@ export default async function AreaPage({ params }: Params) {
             )}
 
             <div>
-              <SectionHeading align="start" title="خدمات اصلی در این منطقه" />
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <SectionHeading align="start" title={`خدمات پرتقاضا در ${area.name}`} />
+              <ul className="mt-6 grid gap-3 sm:grid-cols-3">
                 {topServices.map((s) => (
-                  <ServiceCard key={s.slug} service={s} />
+                  <li key={s.slug}>
+                    <Link
+                      href={`/services/${s.slug}/`}
+                      className="flex h-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-brand-900 transition hover:border-brand-300 hover:bg-brand-50"
+                    >
+                      <span>{serviceAreaLabel(s.slug, area.name)}</span>
+                      <span aria-hidden="true" className="text-slate-400">←</span>
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
               <div className="mt-4 text-sm">
                 <Link href="/services/" className="font-bold text-brand-600">همه خدمات تعمیرات ←</Link>
               </div>
             </div>
 
-            <div>
-              <SectionHeading align="start" title="سوالات رایج مشتریان این منطقه" />
-              <div className="mt-6">
-                <FaqAccordion faqs={faqs} withSchema />
+            {faqs.length > 0 && (
+              <div>
+                <SectionHeading align="start" title={`سوالات رایج مشتریان ${area.name}`} />
+                <div className="mt-6">
+                  <FaqAccordion faqs={faqs} withSchema />
+                </div>
+                <div className="mt-4 text-sm">
+                  <Link href="/faq/" className="font-bold text-brand-600">سوالات متداول درباره هزینه و گارانتی ←</Link>
+                </div>
               </div>
-            </div>
+            )}
 
             {nearby.length > 0 && (
               <div>

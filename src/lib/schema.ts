@@ -14,6 +14,16 @@ const reviewAverage = reviewCount
   ? (testimonials.reduce((sum, t) => sum + t.rating, 0) / reviewCount).toFixed(1)
   : siteConfig.rating.value;
 
+/**
+ * نمایه‌های بیرونی کسب‌وکار برای sameAs: شبکه‌های اجتماعی + دایرکتوری‌ها و نقشه‌ها.
+ * پروفایل گوگل مپ برای نشانی ایران قابل ساخت نیست، پس نقشه‌های ایرانی و
+ * دایرکتوری‌های محلی جای آن را پر می‌کنند.
+ */
+const businessProfiles = [
+  ...Object.values(siteConfig.social),
+  ...(siteConfig.profiles ?? []),
+].filter(Boolean);
+
 /** اسکیمای LocalBusiness (ریشه سئوی محلی) */
 export function getLocalBusinessSchema() {
   return {
@@ -73,7 +83,8 @@ export function getLocalBusinessSchema() {
       reviewBody: t.text,
       datePublished: t.isoDate,
     })),
-    sameAs: Object.values(siteConfig.social).filter(Boolean),
+    sameAs: businessProfiles,
+    ...(siteConfig.mapUrl ? { hasMap: siteConfig.mapUrl } : {}),
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'خدمات تعمیرات لوازم خانگی',
@@ -132,7 +143,7 @@ export function getOrganizationSchema() {
       ...(siteConfig.address.postalCode ? { postalCode: siteConfig.address.postalCode } : {}),
       addressCountry: 'IR',
     },
-    sameAs: Object.values(siteConfig.social).filter(Boolean),
+    sameAs: businessProfiles,
   };
 }
 

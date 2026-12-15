@@ -20,6 +20,13 @@ export interface SiteConfig {
   geo: { lat: number; lng: number };
   workingHours: string;
   social: { instagram: string; telegram: string; aparat: string };
+  /**
+   * پروفایل‌های بیرونی کسب‌وکار (بلد، نشان، دایرکتوری‌ها) — در اسکیمای sameAs می‌نشیند.
+   * پروفایل گوگل مپ برای نشانی ایران قابل ساخت نیست (تحریم)، پس این‌ها جای آن را می‌گیرند.
+   */
+  profiles?: string[];
+  /** لینک صفحه کسب‌وکار در نقشه (بلد/نشان) — برای فیلد hasMap در اسکیما */
+  mapUrl?: string;
   foundedYear: string;
   /** تاریخ تأسیس به فرمت ISO (برای اسکیمای Schema.org) */
   foundedDate: string;

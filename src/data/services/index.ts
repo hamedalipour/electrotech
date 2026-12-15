@@ -74,6 +74,38 @@ export function getService(slug: string): Service | undefined {
   return services.find((s) => s.slug === slug);
 }
 
+/**
+ * عبارت لنگر برای صفحات منطقه: «تعمیر یخچال در سعادت‌آباد».
+ *
+ * navLabel برای این کار بلند و تکراری است («تعمیر لباسشویی در محل») و کنار نام
+ * محله جمله‌ی نادرست می‌سازد. اینجا فقط نام دستگاه و فعلِ مناسب نگه داشته شده تا
+ * متن لنگر هر محله یکتا و طبیعی بماند.
+ */
+const areaAnchorPhrase: Record<string, string> = {
+  washer: 'تعمیر ماشین لباسشویی',
+  refrigerator: 'تعمیر یخچال',
+  dishwasher: 'تعمیر ظرفشویی',
+  dryer: 'تعمیر خشک‌کن',
+  oven: 'تعمیر اجاق گاز و فر',
+  microwave: 'تعمیر مایکروفر',
+  vacuum: 'تعمیر جاروبرقی',
+  board: 'تعمیر برد لوازم خانگی',
+  'gas-charge': 'شارژ گاز یخچال',
+  compressor: 'تعمیر کمپرسور یخچال',
+  'twin-tub': 'تعمیر لباسشویی دوقلو',
+  'counter-oven': 'تعمیر اجاق گاز رومیزی',
+  'washer-service': 'سرویس ماشین لباسشویی',
+  'washer-lg': 'تعمیر لباسشویی ال جی',
+  'washer-samsung': 'تعمیر لباسشویی سامسونگ',
+  'washer-pakshoma': 'تعمیر لباسشویی پاکشوما',
+  'washer-bosch': 'تعمیر لباسشویی بوش',
+};
+
+export function serviceAreaLabel(slug: string, areaName: string): string {
+  const phrase = areaAnchorPhrase[slug] ?? getService(slug)?.navLabel ?? 'تعمیر لوازم خانگی';
+  return `${phrase} در ${areaName}`;
+}
+
 /** گزینه‌های خدمات برای منو، فرم و فوتر */
 export const serviceOptions = services.map((s) => ({
   slug: s.slug,
