@@ -22,6 +22,9 @@ export function Footer() {
             در تهران، با گارانتی کتبی {siteConfig.stats.warrantyMonths} ماهه و قطعات هم‌مدل اصل.
           </p>
           <SocialLinks />
+          <ul className="flex flex-col gap-1 text-sm">
+            <li><a href="https://rubika.ir/electrotechco" target="_blank" rel="noopener noreferrer" className="inline-flex items-center py-1.5 text-slate-400 transition hover:text-accent-400">کانال روبیکای الکتروتچ</a></li>
+          </ul>
         </div>
 
         <nav aria-label="خدمات تعمیرات">
